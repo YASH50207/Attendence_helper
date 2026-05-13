@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Tracker</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 20px 40px -15px rgba(0,0,0,0.05)',
+                        'glow-indigo': '0 0 20px rgba(99, 102, 241, 0.4)',
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-results {
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Abstract background shapes */
+        .bg-shape {
+            position: fixed;
+            filter: blur(100px);
+            z-index: -1;
+            border-radius: 50%;
+            animation: pulse 10s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 min-h-screen flex flex-col antialiased relative overflow-x-hidden">
+
+    <!-- Beautiful Ambient Background -->
+    <div class="fixed inset-0 z-[-2] bg-slate-50"></div>
+    <div class="bg-shape bg-indigo-200/50 w-[600px] h-[600px] top-[-100px] left-[-100px]"></div>
+    <div class="bg-shape bg-emerald-200/40 w-[500px] h-[500px] bottom-[-100px] right-[-100px]"></div>
+    <div class="bg-shape bg-pink-200/30 w-[400px] h-[400px] top-[30%] left-[40%]"></div>
+
+    <header class="pt-12 pb-8 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div
+                class="inline-flex items-center justify-center p-3 bg-white rounded-2xl shadow-sm mb-4 border border-slate-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-3">
+                Attendance <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-500">Analytics</span>
+            </h1>
+            <p class="text-slate-500 text-lg max-w-xl mx-auto font-medium">Strategize your leaves and calculate exactly
+                what it takes to hit your attendance goals.</p>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 w-full relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+
+            <!-- ================= TOOL 1: LEAVE PLANNER ================= -->
+            <div
+                class="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-soft border border-white/60 overflow-hidden flex flex-col transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
+                <div class="px-8 pt-8 pb-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">Plan Leaves</h2>
+                    </div>
+                    <p class="text-sm text-slate-500 font-medium">See how skipping classes impacts your overall
+                        percentage.</p>
+                </div>
+
+                <div class="p-8 flex-grow flex flex-col gap-6 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Classes
+                                Attended</label>
+                            <input type="number" id="lp-attended"
+                                class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white transition-all shadow-sm"
+                                placeholder="e.g. 35" min="0">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Total
+                                Classes</label>
+                            <input type="number" id="lp-total"
+                                class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white transition-all shadow-sm"
+                                placeholder="e.g. 40" min="1">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Planned
+                            Leaves</label>
+                        <input type="number" id="lp-leaves"
+                            class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white transition-all shadow-sm"
+                            placeholder="e.g. 5" min="1">
+                    </div>
+
+                    <div id="lp-error"
+                        class="hidden text-sm font-medium text-rose-600 bg-rose-50 p-4 rounded-xl border border-rose-100">
+                    </div>
+
+                    <button onclick="calculateLeaveImpact()"
+                        class="w-full bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 transition-all duration-200 mt-2">
+                        Analyze Impact
+                    </button>
+
+                    <div id="lp-results"
+                        class="hidden flex-col gap-5 mt-4 pt-6 border-t border-slate-100 animate-results">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50/80 rounded-2xl p-4 text-center border border-slate-100 shadow-sm">
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Current
+                                </p>
+                                <p id="lp-current-pct" class="text-3xl font-black text-slate-800">--%</p>
+                            </div>
+                            <div
+                                class="bg-indigo-50/80 rounded-2xl p-4 text-center border border-indigo-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-br from-indigo-100/50 to-transparent"></div>
+                                <p
+                                    class="text-[11px] font-bold text-indigo-500 uppercase tracking-widest mb-1 relative z-10">
+                                    New Expected</p>
+                                <p id="lp-final-pct" class="text-3xl font-black text-indigo-700 relative z-10">--%</p>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-64 mt-2 bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                            <canvas id="leaveChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TOOL 2: GOAL TRACKER ================= -->
+            <div
+                class="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-soft border border-white/60 overflow-hidden flex flex-col transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
+                <div class="px-8 pt-8 pb-4">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path
+                                    d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">Reach Goal</h2>
+                    </div>
+                    <p class="text-sm text-slate-500 font-medium">Find out how many back-to-back classes you need to hit
+                        your target.</p>
+                </div>
+
+                <div class="p-8 flex-grow flex flex-col gap-6 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Classes
+                                Attended</label>
+                            <input type="number" id="gt-attended"
+                                class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white transition-all shadow-sm"
+                                placeholder="e.g. 30" min="0">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Total
+                                Classes</label>
+                            <input type="number" id="gt-total"
+                                class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white transition-all shadow-sm"
+                                placeholder="e.g. 50" min="1">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Target Goal
+                            (%)</label>
+                        <input type="number" id="gt-goal"
+                            class="w-full bg-slate-50/50 border border-slate-200 text-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white transition-all shadow-sm"
+                            placeholder="e.g. 75" min="1" max="100">
+                    </div>
+
+                    <div id="gt-error"
+                        class="hidden text-sm font-medium text-rose-600 bg-rose-50 p-4 rounded-xl border border-rose-100">
+                    </div>
+
+                    <button onclick="calculateGoalReacher()"
+                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-500/30 transform hover:-translate-y-0.5 transition-all duration-200 mt-2">
+                        Calculate Target
+                    </button>
+
+                    <div id="gt-results"
+                        class="hidden flex-col gap-5 mt-4 pt-6 border-t border-slate-100 animate-results">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50/80 rounded-2xl p-4 text-center border border-slate-100 shadow-sm">
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Current
+                                </p>
+                                <p id="gt-current-pct" class="text-3xl font-black text-slate-800">--%</p>
+                            </div>
+                            <div
+                                class="bg-emerald-50/80 rounded-2xl p-4 text-center border border-emerald-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-br from-emerald-100/50 to-transparent">
+                                </div>
+                                <p
+                                    class="text-[11px] font-bold text-emerald-600 uppercase tracking-widest mb-1 relative z-10">
+                                    Classes Needed</p>
+                                <p id="gt-classes-needed" class="text-3xl font-black text-emerald-700 relative z-10">--
+                                </p>
+                            </div>
+                        </div>
+
+                        <p id="gt-impossible-msg"
+                            class="text-xs font-medium text-rose-500 text-center hidden bg-rose-50 p-2 rounded-lg">Note:
+                            Reaching exactly 100% after missing a class is impossible.</p>
+
+                        <div class="w-full h-64 mt-2 bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                            <canvas id="goalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-auto py-8 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-sm font-semibold text-slate-400 tracking-wide">
+                ATTENDANCE ANALYTICS &copy; BUILT BY <span class="text-slate-600">YASH</span>.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        let leaveChartInstance = null;
+        let goalChartInstance = null;
+
+        // Custom chart defaults for aesthetic appeal
+        Chart.defaults.font.family = 'Inter';
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.scale.grid.color = '#f1f5f9';
+
+        function showError(elementId, message) {
+            const errDiv = document.getElementById(elementId);
+            errDiv.textContent = message;
+            errDiv.classList.remove('hidden');
+        }
+
+        function hideError(elementId) {
+            const errDiv = document.getElementById(elementId);
+            errDiv.classList.add('hidden');
+        }
+
+        /* Logic: Plan Leaves */
+        function calculateLeaveImpact() {
+            hideError('lp-error');
+
+            let p = parseInt(document.getElementById('lp-attended').value);
+            let t = parseInt(document.getElementById('lp-total').value);
+            let l = parseInt(document.getElementById('lp-leaves').value);
+
+            if (isNaN(p) || isNaN(t) || isNaN(l)) return showError('lp-error', 'Please fill in all fields with valid numbers.');
+            if (p < 0 || t <= 0 || l <= 0) return showError('lp-error', 'Numbers must be positive. Total classes cannot be zero.');
+            if (p > t) return showError('lp-error', 'Attended classes cannot be greater than total classes.');
+
+            let currentPercentage = (p / t) * 100;
+            let count = 0;
+            let percentage_data = [currentPercentage];
+            let count_data = [0];
+
+            while (count < l) {
+                t = t + 1;
+                let newPercentage = (p / t) * 100;
+                count = count + 1;
+                percentage_data.push(newPercentage);
+                count_data.push(count);
+            }
+
+            let finalPercentage = percentage_data[percentage_data.length - 1];
+
+            document.getElementById('lp-current-pct').textContent = currentPercentage.toFixed(2) + '%';
+            document.getElementById('lp-final-pct').textContent = finalPercentage.toFixed(2) + '%';
+
+            const resultsDiv = document.getElementById('lp-results');
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.classList.add('flex');
+
+            // Retrigger animation
+            resultsDiv.classList.remove('animate-results');
+            void resultsDiv.offsetWidth; // trigger reflow
+            resultsDiv.classList.add('animate-results');
+
+            renderChart(
+                'leaveChart',
+                leaveChartInstance,
+                count_data,
+                percentage_data,
+                'Expected Drop',
+                'Leaves Taken',
+                '#6366f1', // Indigo
+                'rgba(99, 102, 241, 0.1)'
+            );
+        }
+
+        /* Logic: Reach Goal */
+        function calculateGoalReacher() {
+            hideError('gt-error');
+            document.getElementById('gt-impossible-msg').classList.add('hidden');
+
+            let p = parseInt(document.getElementById('gt-attended').value);
+            let t = parseInt(document.getElementById('gt-total').value);
+            let goal = parseFloat(document.getElementById('gt-goal').value);
+
+            if (isNaN(p) || isNaN(t) || isNaN(goal)) return showError('gt-error', 'Please fill in all fields with valid numbers.');
+            if (p < 0 || t <= 0 || goal <= 0) return showError('gt-error', 'Numbers must be positive. Total cannot be zero.');
+            if (p > t) return showError('gt-error', 'Attended classes cannot be greater than total classes.');
+            if (goal > 100) return showError('gt-error', 'Goal cannot exceed 100%.');
+
+            let percentage = (p / t) * 100;
+            let initialPercentage = percentage;
+            let count = 0;
+            let percentage_data = [percentage];
+            let count_data = [0];
+            const MAX_ITERATIONS = 2000;
+
+            if (percentage >= goal) {
+                document.getElementById('gt-classes-needed').textContent = '0';
+            } else {
+                while (percentage < goal && count < MAX_ITERATIONS) {
+                    p = p + 1;
+                    t = t + 1;
+                    percentage = (p / t) * 100;
+                    count = count + 1;
+                    percentage_data.push(percentage);
+                    count_data.push(count);
+                }
+
+                if (count >= MAX_ITERATIONS) {
+                    document.getElementById('gt-impossible-msg').classList.remove('hidden');
+                }
+                document.getElementById('gt-classes-needed').textContent = count;
+            }
+
+            document.getElementById('gt-current-pct').textContent = initialPercentage.toFixed(2) + '%';
+
+            const resultsDiv = document.getElementById('gt-results');
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.classList.add('flex');
+
+            // Retrigger animation
+            resultsDiv.classList.remove('animate-results');
+            void resultsDiv.offsetWidth;
+            resultsDiv.classList.add('animate-results');
+
+            renderChart(
+                'goalChart',
+                goalChartInstance,
+                count_data,
+                percentage_data,
+                'Climb to Goal',
+                'Classes Attended',
+                '#10b981', // Emerald
+                'rgba(16, 185, 129, 0.1)'
+            );
+        }
+
+        function renderChart(canvasId, chartRef, labels, data, title, xAxisLabel, lineColor, bgColor) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            if (canvasId === 'leaveChart' && leaveChartInstance) leaveChartInstance.destroy();
+            if (canvasId === 'goalChart' && goalChartInstance) goalChartInstance.destroy();
+
+            // Create gradient fill
+            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, bgColor.replace('0.1', '0.4')); // slightly stronger top
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+            const config = {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Attendance %',
+                        data: data,
+                        borderColor: lineColor,
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: lineColor,
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4 // Extra smooth curves
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: title,
+                            font: { family: 'Inter', size: 13, weight: '700' },
+                            color: '#475569',
+                            padding: { bottom: 15 }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 13, weight: 'bold' },
+                            padding: 10,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (context) { return context.parsed.y.toFixed(2) + '%'; },
+                                title: function (context) { return xAxisLabel + ': ' + context[0].label; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: false },
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        },
+                        y: {
+                            title: { display: false },
+                            border: { display: false },
+                            grid: { color: '#f1f5f9', drawBorder: false },
+                            ticks: {
+                                font: { size: 11 },
+                                callback: function (value) { return value + '%'; }
+                            },
+                            min: Math.max(0, Math.min(...data) - 2),
+                            max: Math.min(100, Math.max(...data) + 2)
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            };
+
+            const newChart = new Chart(ctx, config);
+            if (canvasId === 'leaveChart') leaveChartInstance = newChart;
+            if (canvasId === 'goalChart') goalChartInstance = newChart;
+        }
+    </script>
+</body>
+
+</html>
